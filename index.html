@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Help Me Decide 🍽️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff8e71;
+            --primary-hover: #ff744c;
+            --secondary: #ffde7d;
+            --accent: #a8d5ba;
+            --text-main: #2d3436;
+            --text-light: #636e72;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --border-radius-lg: 30px;
+            --border-radius-md: 20px;
+            --shadow-glass: 0 15px 35px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 20px 40px rgba(255, 142, 113, 0.25);
+            --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --transition-bounce: all 0.4s var(--ease-bounce);
+            --transition-smooth: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+            background: linear-gradient(-45deg, #ffd194, #ffbaba, #a8e6cf, #ffecd2);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Perspective Wrapper for Parallax */
+        .perspective-wrapper {
+            perspective: 1200px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        /* Floating Background Emojis */
+        .bg-emojis {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .emoji {
+            position: absolute;
+            font-size: 3rem;
+            opacity: 0.8;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1));
+            transition: transform 0.1s ease-out;
+            will-change: transform;
+        }
+
+        /* App Container */
+        #app-container {
+            width: 100%;
+            max-width: 500px;
+            min-height: 600px;
+            padding: 40px 30px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-glass);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+            will-change: transform;
+            overflow: hidden;
+        }
+
+        /* Screen Management */
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            width: 100%;
+            text-align: center;
+        }
+
+        .screen.active {
+            display: flex;
+            animation: popIn 0.5s var(--ease-bounce) forwards;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Typography */
+        h1, h2 {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            line-height: 1.2;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #ff6b6b, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transform: translateZ(30px);
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: var(--text-main);
+            transform: translateZ(20px);
+        }
+
+        p.subtitle {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            margin-bottom: 20px;
+            font-weight: 600;
+            transform: translateZ(15px);
+        }
+
+        /* Buttons */
+        button {
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            border: none;
+            outline: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary, .btn-secondary, .btn-accent {
+            padding: 18px 32px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 15px;
+            transition: var(--transition-bounce);
+            transform: translateZ(25px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #ff6b6b);
+            color: white;
+            box-shadow: 0 8px 20px rgba(255, 110, 107, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: var(--text-main);
+            border: 2px solid #eee;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, #a8d5ba, #88c5a2);
+            color: white;
+            box-shadow: 0 8px 20px rgba(168, 213, 186, 0.4);
+        }
+
+        .btn-primary:hover, .btn-secondary:hover, .btn-accent:hover {
+            transform: translateZ(25px) translateY(-5px) scale(1.02);
+        }
+
+        .btn-primary:hover { box-shadow: var(--shadow-hover); }
+        .btn-secondary:hover { border-color: var(--primary); color: var(--primary); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+
+        .btn-primary:active, .btn-secondary:active, .btn-accent:active {
+            transform: translateZ(25px) translateY(2px) scale(0.98);
+        }
+
+        /* Tri-State Toggle */
+        .tri-state-toggle {
+            position: relative;
+            display: flex;
+            background: rgba(255,255,255,0.7);
+            border-radius: 30px;
+            width: 320px;
+            height: 55px;
+            margin: 0 auto;
+            box-shadow: inset 0 3px 6px rgba(0,0,0,0.05), 0 0 0 2px #fff;
+            transform: translateZ(20px);
+            user-select: none;
+        }
+
+        .tri-state-toggle .slider {
+            position: absolute;
+            top: 5px;
+            height: 45px;
+            width: calc(33.33% - 10px);
+            background: white;
+            border-radius: 25px;
+            transition: var(--transition-bounce);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1;
+        }
+
+        /* States */
+        .tri-state-toggle.veg .slider { 
+            left: 5px; 
+            background: var(--accent); /* Green */
+        }
+        .tri-state-toggle.both .slider { 
+            left: calc(33.33% + 5px); 
+            background: white; 
+        }
+        .tri-state-toggle.nonveg .slider { 
+            left: calc(66.66% + 5px); 
+            background: #ff6b6b; /* Red */
+        }
+
+        .tri-state-toggle .label {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: var(--text-light);
+            transition: color 0.3s;
+        }
+
+        .tri-state-toggle.veg .label:nth-child(2),
+        .tri-state-toggle.both .label:nth-child(3),
+        .tri-state-toggle.nonveg .label:nth-child(4) {
+            color: var(--text-main);
+        }
+        
+        .tri-state-toggle.nonveg .label:nth-child(4) {
+            color: white;
+        }
+
+        /* Ripple Effect */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(0);
+            animation: ripple-anim 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-anim {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+        /* Top Bar Icons */
+        .top-bar {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 10;
+            transform: translateZ(10px);
+        }
+
+        .btn-icon {
+            background: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            transition: var(--transition-bounce);
+            text-decoration: none;
+        }
+
+        .btn-icon:hover {
+            transform: translateY(-3px) scale(1.1);
+            color: var(--primary);
+            box-shadow: 0 8px 15px rgba(255, 142, 113, 0.2);
+        }
+
+        /* Question Cards */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            width: 100%;
+            margin-bottom: 25px;
+            transform: translateZ(20px);
+        }
+
+        .option-card {
+            background: white;
+            border: 2px solid #f0f0f0;
+            border-radius: var(--border-radius-md);
+            padding: 22px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-bounce);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-card:hover {
+            border-color: var(--primary);
+            transform: scale(1.05) translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 142, 113, 0.15);
+            z-index: 2;
+        }
+
+        .option-card.selected {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+            transform: scale(0.95);
+        }
+
+        /* Progress Dots */
+        .progress-dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            transform: translateZ(10px);
+            flex-wrap: wrap;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            background-color: rgba(0,0,0,0.1);
+            border-radius: 50%;
+            transition: var(--transition-bounce);
+        }
+
+        .dot.active {
+            background-color: var(--primary);
+            transform: scale(1.5);
+            width: 25px;
+            border-radius: 10px;
+        }
+
+        /* Loading Screen */
+        .loader-container {
+            position: relative;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: translateZ(30px);
+        }
+        
+        .loader-emoji {
+            font-size: 5rem;
+            animation: bounce-rotate 1.5s infinite var(--ease-bounce);
+            filter: drop-shadow(0 15px 15px rgba(0,0,0,0.2));
+        }
+
+        @keyframes bounce-rotate {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+            50% { transform: translateY(-40px) rotate(15deg) scale(1.1); }
+        }
+
+        #loading-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 20px;
+            animation: pulse-text 1.5s infinite;
+        }
+
+        @keyframes pulse-text {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Result Screen */
+        .result-dish {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 10px 0 20px;
+            color: var(--text-main);
+            text-shadow: 3px 3px 0px rgba(255,222,125,0.8);
+            line-height: 1.1;
+            transform: translateZ(40px);
+        }
+        
+        .split-dish {
+            font-size: 1.5rem;
+            font-family: 'Fredoka', sans-serif;
+            color: var(--primary);
+            margin: 10px 0;
+            text-shadow: 1px 1px 0px rgba(255,222,125,0.8);
+        }
+
+        .result-msg {
+            font-size: 1.1rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: rgba(255, 142, 113, 0.15);
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            transform: translateZ(25px);
+        }
+        
+        .result-meta {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 30px;
+            transform: translateZ(20px);
+        }
+
+        /* Actions Grid */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .actions-grid .btn-primary, .actions-grid .btn-secondary, .actions-grid .btn-accent {
+            margin-bottom: 0;
+            font-size: 1.1rem;
+            padding: 15px 10px;
+        }
+
+        /* Cook Mode */
+        .recipe-container {
+            text-align: left;
+            width: 100%;
+            max-height: 50vh;
+            overflow-y: auto;
+            padding-right: 15px;
+            margin-bottom: 20px;
+            transform: translateZ(15px);
+        }
+
+        .recipe-container::-webkit-scrollbar { width: 8px; }
+        .recipe-container::-webkit-scrollbar-thumb { background: #dcdde1; border-radius: 10px; }
+        .recipe-container::-webkit-scrollbar-track { background: transparent; }
+
+        .recipe-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .meta-tag {
+            background: #f1f2f6;
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+        }
+
+        .section-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.4rem;
+            color: var(--primary);
+            margin: 25px 0 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ingredient-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            transition: var(--transition-smooth);
+        }
+
+        .ingredient-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .ing-label-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .ing-label-wrap input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .ing-label-wrap input[type="checkbox"]:checked + span {
+            text-decoration: line-through;
+            color: var(--text-light);
+        }
+
+        .ing-label-wrap span {
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-buy {
+            background: #f1f2f6;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary);
+            cursor: pointer;
+            transition: var(--transition-bounce);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-buy:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .steps-list {
+            padding-left: 20px;
+            margin-bottom: 25px;
+        }
+
+        .steps-list li {
+            margin-bottom: 15px;
+            line-height: 1.6;
+            font-size: 1.1rem;
+            padding-left: 10px;
+            font-weight: 600;
+        }
+
+        .steps-list li::marker {
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .substitute-box {
+            background: rgba(255, 222, 125, 0.3);
+            border: 2px solid var(--secondary);
+            padding: 15px 20px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 30px;
+        }
+
+        /* Order Mode */
+        .order-apps {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            width: 100%;
+            margin-top: 25px;
+            transform: translateZ(20px);
+        }
+
+        .app-btn {
+            background: white;
+            border: 2px solid #eee;
+            border-radius: var(--border-radius-md);
+            padding: 22px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: var(--transition-bounce);
+            color: var(--text-main);
+            text-decoration: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .app-btn.zomato { color: #cb202d; }
+        .app-btn.zomato:hover { border-color: #cb202d; background: #fff5f5; transform: translateY(-5px) scale(1.02); box-shadow: 0 10px 25px rgba(203, 32, 45, 0.2); }
+        .app-btn.swiggy { color: #fc8019; }
+        .app-btn.swiggy:hover { border-color: #fc8019; background: #fff8f2; transform: translateY(-5px) scale(1.02); box-shadow: 0 10px 25px rgba(252, 128, 25, 0.2); }
+
+        /* Store Modal */
+        #store-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        #store-modal.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: var(--border-radius-lg);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            transform: scale(0.8) translateY(20px);
+            transition: var(--transition-bounce);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+
+        #store-modal.show .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-apps {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .store-btn {
+            padding: 15px;
+            border-radius: 15px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            text-decoration: none;
+            display: block;
+            transition: var(--transition-smooth);
+        }
+        
+        .store-btn.blinkit { background: #f8cb46; color: #000; }
+        .store-btn.zepto { background: #ff3269; color: #fff; }
+        .store-btn.instamart { background: #fc8019; color: #fff; }
+        
+        .store-btn:hover { filter: brightness(1.1); transform: scale(1.03); }
+
+        .close-modal {
+            margin-top: 20px;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text-main);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            z-index: 1000;
+            transition: bottom 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        #toast.show { bottom: 30px; }
+
+        @media (max-width: 480px) {
+            .perspective-wrapper { padding: 10px; }
+            #app-container {
+                min-height: calc(100vh - 20px);
+                border-radius: var(--border-radius-lg);
+                padding: 30px 20px;
+            }
+            .result-dish { font-size: 2.5rem; }
+            .actions-grid { grid-template-columns: 1fr; }
+            .tri-state-toggle { width: 100%; max-width: 320px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Emojis -->
+    <div class="bg-emojis" id="bg-emojis">
+        <!-- Generated by JS -->
+    </div>
+
+    <!-- Perspective wrapper for 3D tilt effect -->
+    <div class="perspective-wrapper">
+        <div id="app-container" class="app-card">
+            
+            <!-- Top Bar -->
+            <div class="top-bar hidden" id="top-bar">
+                <button class="btn-icon" id="btn-back" onclick="goBack()" aria-label="Go back">←</button>
+                <button class="btn-icon" onclick="resetApp()" aria-label="Home">🏠</button>
+            </div>
+
+            <!-- Screen 1: Landing -->
+            <div id="screen-landing" class="screen active">
+                <div style="font-size: 5rem; margin-bottom: 10px; animation: bounce-rotate 3s infinite ease-in-out; transform: translateZ(30px);">🤤</div>
+                <h1>Hungry but can't decide?</h1>
+                <p class="subtitle">We'll figure it out in 30 seconds.</p>
+                
+                <button class="btn-primary" onclick="showModeSelection(event)">
+                    Help Me Decide 🍽️
+                </button>
+                <button class="btn-accent" onclick="surpriseMe(event)">
+                    Surprise Me 🎲
+                </button>
+            </div>
+
+            <!-- Screen 1.5: Mode Selection -->
+            <div id="screen-mode" class="screen">
+                <h2>Who's eating?</h2>
+                <div class="options-grid">
+                    <div class="option-card" onclick="goToDietSelection('solo', this, event)" style="animation: popIn 0.4s var(--ease-bounce) forwards; animation-delay: 0s; opacity: 0;">Just Me 🙋‍♀️</div>
+                    <div class="option-card" onclick="goToDietSelection('friend', this, event)" style="animation: popIn 0.4s var(--ease-bounce) forwards; animation-delay: 0.1s; opacity: 0;">With a Friend 🧑‍🤝‍🧑</div>
+                </div>
+            </div>
+
+            <!-- Screen 1.8: Dietary Preference (Toggle) -->
+            <div id="screen-diet" class="screen">
+                <h2>Dietary Preference</h2>
+                
+                <div id="diet-container-p1" style="margin-bottom: 30px; width: 100%;">
+                    <p class="subtitle" id="diet-title-p1" style="margin-bottom: 15px;">What's your preference?</p>
+                    <div class="tri-state-toggle both" id="toggle-p1">
+                        <div class="slider"></div>
+                        <div class="label" onclick="setDiet(1, 'veg')">🟢 Veg</div>
+                        <div class="label" onclick="setDiet(1, 'both')">🟡 Both</div>
+                        <div class="label" onclick="setDiet(1, 'nonveg')">🔴 Non-Veg</div>
+                    </div>
+                </div>
+
+                <div id="diet-container-p2" style="display: none; width: 100%;">
+                    <p class="subtitle" style="margin-bottom: 15px;">Friend's preference?</p>
+                    <div class="tri-state-toggle both" id="toggle-p2">
+                        <div class="slider"></div>
+                        <div class="label" onclick="setDiet(2, 'veg')">🟢 Veg</div>
+                        <div class="label" onclick="setDiet(2, 'both')">🟡 Both</div>
+                        <div class="label" onclick="setDiet(2, 'nonveg')">🔴 Non-Veg</div>
+                    </div>
+                </div>
+                
+                <button class="btn-primary" style="margin-top: 40px;" onclick="startQuestionFlow(event)">
+                    Continue →
+                </button>
+            </div>
+
+            <!-- Screen 2: Question Flow -->
+            <div id="screen-question" class="screen">
+                <div id="player-indicator" style="font-size: 1rem; color: var(--primary); font-weight: 800; margin-bottom: 10px; background: rgba(255,142,113,0.1); padding: 5px 15px; border-radius: 20px;">Your Turn</div>
+                <h2 id="q-title">Question Title</h2>
+                
+                <div id="q-options" class="options-grid">
+                    <!-- Options injected via JS -->
+                </div>
+                
+                <div class="progress-dots" id="q-progress">
+                    <!-- Dots injected via JS -->
+                </div>
+            </div>
+
+            <!-- Screen 3: Loading -->
+            <div id="screen-loading" class="screen">
+                <div class="loader-container">
+                    <div class="loader-emoji" id="loading-emoji">👨‍🍳</div>
+                </div>
+                <h2 id="loading-text">Checking your vibe...</h2>
+            </div>
+
+            <!-- Screen 4: Result -->
+            <div id="screen-result" class="screen">
+                <div class="result-msg" id="res-msg">Message here</div>
+                
+                <!-- Container for dishes -->
+                <div id="res-dish-container">
+                    <div id="res-dish" class="result-dish">Dish Name</div>
+                </div>
+
+                <div class="result-meta">Based on your mood, time & budget.</div>
+                
+                <div class="actions-grid">
+                    <button class="btn-primary" onclick="showCookMode(event)">🍳 Cook It</button>
+                    <button class="btn-secondary" onclick="showOrderMode(event)">📍 Order It</button>
+                </div>
+                <div class="actions-grid">
+                    <button class="btn-accent" onclick="saveDish(event)">❤️ Save for later</button>
+                    <button class="btn-secondary" onclick="resetApp(event)" style="border: none; box-shadow: none; background: transparent;">↺ Start Over</button>
+                </div>
+            </div>
+
+            <!-- Screen 5: Cook Mode -->
+            <div id="screen-cook" class="screen" style="justify-content: flex-start; padding-top: 50px;">
+                <h2 id="cook-title">How to make X</h2>
+                
+                <!-- Toggle if split decision -->
+                <div id="split-recipe-toggle" class="actions-grid hidden" style="margin-bottom: 20px;">
+                    <button class="btn-secondary" id="btn-show-r1" onclick="toggleRecipe(1)">Your Dish</button>
+                    <button class="btn-secondary" id="btn-show-r2" onclick="toggleRecipe(2)">Friend's Dish</button>
+                </div>
+                
+                <div class="recipe-container" id="recipe-container-main">
+                    <div class="recipe-meta">
+                        <span class="meta-tag">⏱️ <span id="cook-time">15 mins</span></span>
+                        <span class="meta-tag">📊 <span id="cook-diff">Easy</span></span>
+                    </div>
+                    
+                    <div class="section-title">🛒 Ingredients</div>
+                    <div id="cook-ingredients">
+                        <!-- Injected via JS -->
+                    </div>
+                    
+                    <div class="section-title">👨‍🍳 Steps</div>
+                    <ol class="steps-list" id="cook-steps">
+                        <!-- Injected via JS -->
+                    </ol>
+                    
+                    <div class="substitute-box">
+                        <div style="font-weight: 800; font-size: 1.1rem; margin-bottom: 5px;">💡 Missing something?</div>
+                        <div id="cook-substitutes">Substitutes text</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen 6: Order Mode -->
+            <div id="screen-order" class="screen">
+                <h2>Order <br><span id="order-dish-name" style="color: var(--primary); font-size: 2rem;">Dish</span></h2>
+                <p class="subtitle">Don't feel like cooking? We got you.</p>
+                
+                <div class="order-apps">
+                    <a href="https://www.zomato.com" target="_blank" class="app-btn zomato" onclick="playClick()">
+                        <span style="font-size: 1.8rem; font-weight: 800;">Z</span> Open in Zomato
+                    </a>
+                    <a href="https://www.swiggy.com" target="_blank" class="app-btn swiggy" onclick="playClick()">
+                        <span style="font-size: 1.8rem; font-weight: 800;">S</span> Open in Swiggy
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Store Selection Modal -->
+    <div id="store-modal">
+        <div class="modal-content">
+            <div style="font-size: 3rem; margin-bottom: 10px;">🛒</div>
+            <h2>Where to buy?</h2>
+            <p style="color: var(--text-light); margin-bottom: 20px;">Search for <strong id="modal-ing-name">Ingredient</strong> on:</p>
+            
+            <div class="modal-apps" id="modal-links">
+                <a href="#" target="_blank" class="store-btn blinkit">Blinkit</a>
+                <a href="#" target="_blank" class="store-btn zepto">Zepto</a>
+                <a href="#" target="_blank" class="store-btn instamart">Instamart</a>
+            </div>
+            
+            <button class="close-modal" onclick="closeStoreModal()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast">❤️ Saved to your favorites!</div>
+
+    <script>
+        // --- AUDIO SYSTEM ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playClick() {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.05);
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function createRipple(event, element) {
+            const circle = document.createElement("span");
+            const diameter = Math.max(element.clientWidth, element.clientHeight);
+            const radius = diameter / 2;
+            const rect = element.getBoundingClientRect();
+            
+            circle.style.width = circle.style.height = `${diameter}px`;
+            circle.style.left = `${event.clientX - rect.left - radius}px`;
+            circle.style.top = `${event.clientY - rect.top - radius}px`;
+            circle.classList.add("ripple");
+
+            const ripple = element.getElementsByClassName("ripple")[0];
+            if (ripple) { ripple.remove(); }
+            element.appendChild(circle);
+            
+            setTimeout(() => circle.remove(), 600);
+        }
+
+        function handleBtnClick(e) {
+            playClick();
+            if(e) createRipple(e, e.currentTarget);
+        }
+
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', handleBtnClick);
+        });
+
+        // --- PARALLAX & EMOJIS ---
+        const emojis = ['🍜', '🍕', '🍟', '🍩', '🧋', '🍔', '🌮', '🍣', '🥑', '🥞'];
+        const bgContainer = document.getElementById('bg-emojis');
+        const emojiElements = [];
+
+        for(let i=0; i<15; i++) {
+            const el = document.createElement('div');
+            el.className = 'emoji';
+            el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            el.style.left = `${Math.random() * 100}vw`;
+            el.style.top = `${Math.random() * 100}vh`;
+            el.style.fontSize = `${Math.random() * 2 + 1.5}rem`;
+            bgContainer.appendChild(el);
+            
+            emojiElements.push({
+                el: el, speed: Math.random() * 0.05 + 0.02
+            });
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 40;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 40;
+            document.getElementById('app-container').style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+
+            emojiElements.forEach(item => {
+                const offsetX = (window.innerWidth / 2 - e.pageX) * item.speed;
+                const offsetY = (window.innerHeight / 2 - e.pageY) * item.speed;
+                item.el.style.transform = `translate(${offsetX}px, ${offsetY}px) rotate(${offsetX * 0.5}deg)`;
+            });
+        });
+
+        document.addEventListener('mouseleave', () => {
+            document.getElementById('app-container').style.transform = `rotateY(0deg) rotateX(0deg)`;
+            emojiElements.forEach(item => {
+                item.el.style.transform = `translate(0px, 0px) rotate(0deg)`;
+            });
+        });
+
+        // --- APP STATE & LOGIC ---
+        let state = {
+            currentScreen: 'landing',
+            mode: 'solo', // 'solo' or 'friend'
+            currentPlayer: 1, // 1 or 2
+            currentQuestionIndex: 0,
+            answers: { p1: { diet: 'both' }, p2: { diet: 'both' } }
+        };
+
+        const questions = [
+            {
+                id: 'mood', title: 'What\'s your vibe right now?', titleFriend: "Friend's vibe?",
+                options: [{ label: 'Lazy 😴', value: 'lazy' }, { label: 'Chill 🧘', value: 'chill' }, { label: 'Craving 😋', value: 'craving' }]
+            },
+            {
+                id: 'energy', title: 'Energy Level?', titleFriend: "Friend's Energy Level?",
+                options: [{ label: 'Low 🪫', value: 'low' }, { label: 'Medium ⚡', value: 'medium' }, { label: 'High 💪', value: 'high' }]
+            },
+            {
+                id: 'budget', title: 'How much are we spending?', titleFriend: "Friend's budget?",
+                options: [{ label: '₹ (Tight)', value: 'low' }, { label: '₹₹ (Okay)', value: 'medium' }, { label: '₹₹₹ (Baller)', value: 'high' }]
+            },
+            {
+                id: 'time', title: 'Time Available?', titleFriend: "Time friend has?",
+                options: [{ label: '5 mins ⏳', value: '5' }, { label: '15 mins ⏰', value: '15' }, { label: '30+ mins 🕰️', value: '30' }]
+            }
+        ];
+
+        const recipes = [
+            {
+                name: 'Classic Maggi', diet: 'veg', tags: { mood: 'lazy', energy: 'low', budget: 'low', time: '5' },
+                time: '5 mins', difficulty: 'Super Easy',
+                ingredients: ['1 packet Maggi noodles', '1.5 cups water', 'Maggi Tastemaker'],
+                steps: ['Boil water in a pan.', 'Break the Maggi block and add it to boiling water.', 'Add the tastemaker and stir well.', 'Cook for 2-3 mins until water evaporates.'],
+                substitutes: "Bored of plain? Add cheese slices or a dash of oregano on top."
+            },
+            {
+                name: 'Curd Rice', diet: 'veg', tags: { mood: 'chill', energy: 'low', budget: 'low', time: '5' },
+                time: '5 mins', difficulty: 'Super Easy',
+                ingredients: ['1 cup cooked rice', '1/2 cup curd', 'Salt to taste', 'Green chillies'],
+                steps: ['Mash the cooked rice slightly in a bowl.', 'Mix well with curd and salt.', 'If available, temper mustard seeds and curry leaves in oil and pour over.'],
+                substitutes: "Use leftover rice. No tempering? Just salt, curd, and rice is perfectly fine."
+            },
+            {
+                name: 'Poha', diet: 'veg', tags: { mood: 'chill', energy: 'medium', budget: 'low', time: '15' },
+                time: '15 mins', difficulty: 'Easy',
+                ingredients: ['1.5 cups Poha (flattened rice)', '1 Onion (chopped)', 'Handful of peanuts', '1/2 tsp Turmeric', 'Salt'],
+                steps: ['Wash poha gently in a sieve and keep aside.', 'Heat oil, roast peanuts, and keep aside.', 'In same oil, sauté onions and green chillies.', 'Add turmeric, salt, and washed poha. Mix well.', 'Garnish with roasted peanuts.'],
+                substitutes: "No peanuts? Add bhujia/sev on top before eating."
+            },
+            {
+                name: 'Paneer Bhurji', diet: 'veg', tags: { mood: 'craving', energy: 'high', budget: 'high', time: '30' },
+                time: '25 mins', difficulty: 'Medium',
+                ingredients: ['200g Paneer', '2 Onions', '2 Tomatoes', 'Ginger-garlic paste', 'Garam masala'],
+                steps: ['Crumble the paneer.', 'Heat oil/butter, sauté onions and ginger-garlic paste.', 'Add tomatoes and cook until mushy.', 'Add all dry spices and mix well.', 'Add crumbled paneer, mix gently, and cook for 3-4 mins.'],
+                substitutes: "Tofu works instead of paneer if you prefer."
+            },
+            {
+                name: 'Pasta Arrabbiata', diet: 'veg', tags: { mood: 'craving', energy: 'medium', budget: 'medium', time: '30' },
+                time: '30 mins', difficulty: 'Medium',
+                ingredients: ['1.5 cups Penne Pasta', '3 Tomatoes', '4 cloves Garlic', 'Chilli flakes', 'Olive oil'],
+                steps: ['Boil pasta in salted water until al dente.', 'Puree the tomatoes.', 'Heat oil, sauté minced garlic and chilli flakes.', 'Add tomato puree and cook until oil separates.', 'Season with salt, mix in cooked pasta.'],
+                substitutes: "Store-bought pasta sauce makes this a 10-minute recipe."
+            },
+            {
+                name: 'Loaded Nachos', diet: 'veg', tags: { mood: 'lazy', energy: 'low', budget: 'medium', time: '5' },
+                time: '5 mins', difficulty: 'Super Easy',
+                ingredients: ['1 packet Nacho chips', 'Cheese slices/sauce', 'Jalapenos', 'Onion & Tomato chunks'],
+                steps: ['Spread nachos on a microwave-safe plate.', 'Top with chopped veggies and jalapenos.', 'Tear cheese slices over it.', 'Microwave for 1 min until cheese melts.'],
+                substitutes: "Use regular salted chips if no nachos."
+            },
+            {
+                name: 'Egg Bhurji Pav', diet: 'nonveg', tags: { mood: 'craving', energy: 'medium', budget: 'medium', time: '15' },
+                time: '15 mins', difficulty: 'Easy',
+                ingredients: ['3 Eggs', '1 Onion', '1 Tomato', 'Pav (Bread buns)', 'Butter'],
+                steps: ['Whisk eggs with salt.', 'Sauté chopped onions and tomatoes with spices.', 'Pour eggs and scramble.', 'Toast pav with butter.', 'Serve hot together.'],
+                substitutes: "Use normal bread if pav isn't available."
+            },
+            {
+                name: 'Chicken Sausage Maggi', diet: 'nonveg', tags: { mood: 'lazy', energy: 'low', budget: 'medium', time: '15' },
+                time: '10 mins', difficulty: 'Easy',
+                ingredients: ['1 packet Maggi', '2 Chicken Sausages', 'Maggi Tastemaker', 'Butter'],
+                steps: ['Slice the sausages.', 'Sauté sausages in butter for 2 mins.', 'Add water and Maggi block.', 'Cook until water evaporates.'],
+                substitutes: "Use salami or leftover cooked chicken."
+            },
+            {
+                name: 'Chicken Tikka Wrap', diet: 'nonveg', tags: { mood: 'craving', energy: 'high', budget: 'high', time: '30' },
+                time: '20 mins', difficulty: 'Medium',
+                ingredients: ['250g Boneless Chicken', 'Tortilla / Roti', 'Tikka Masala', 'Yogurt', 'Onions & Mint Chutney'],
+                steps: ['Marinate chicken with yogurt and tikka masala for 10 mins.', 'Pan fry chicken until fully cooked.', 'Warm the tortilla.', 'Assemble: chicken, onions, chutney inside the wrap and roll.'],
+                substitutes: "Use readymade frozen chicken nuggets if you're lazy."
+            },
+            {
+                name: 'Masala Omelette', diet: 'nonveg', tags: { mood: 'chill', energy: 'low', budget: 'low', time: '5' },
+                time: '5 mins', difficulty: 'Super Easy',
+                ingredients: ['2 Eggs', 'Chopped Onions & Chillies', 'Salt & Pepper', 'Oil/Butter'],
+                steps: ['Beat eggs with onions, chillies, salt, and pepper.', 'Heat oil in a pan.', 'Pour the egg mixture and cook both sides.', 'Serve hot with toast.'],
+                substitutes: "Add cheese for extra flavor."
+            }
+        ];
+
+        let finalResult = { isSplit: false, dish1: null, dish2: null, msg: "" };
+
+        // UI Functions
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(screenId);
+            target.classList.add('active');
+            state.currentScreen = screenId;
+
+            const topBar = document.getElementById('top-bar');
+            if(screenId === 'screen-landing' || screenId === 'screen-loading') {
+                topBar.classList.add('hidden');
+            } else {
+                topBar.classList.remove('hidden');
+            }
+        }
+
+        function showModeSelection(e) {
+            if(e) handleBtnClick(e);
+            switchScreen('screen-mode');
+        }
+
+        function goToDietSelection(mode, element, e) {
+            playClick();
+            if(element) {
+                document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+                element.classList.add('selected');
+            }
+            
+            setTimeout(() => {
+                state.mode = mode;
+                
+                // reset toggles
+                setDiet(1, 'both');
+                setDiet(2, 'both');
+
+                if(mode === 'friend') {
+                    document.getElementById('diet-title-p1').innerText = "What's your preference?";
+                    document.getElementById('diet-container-p2').style.display = 'block';
+                } else {
+                    document.getElementById('diet-title-p1').innerText = "What's your preference?";
+                    document.getElementById('diet-container-p2').style.display = 'none';
+                }
+                
+                switchScreen('screen-diet');
+            }, 300);
+        }
+
+        // Tri-State Toggle Logic
+        function setDiet(player, val) {
+            playClick();
+            const toggle = document.getElementById(`toggle-p${player}`);
+            toggle.classList.remove('veg', 'both', 'nonveg');
+            toggle.classList.add(val);
+            
+            // tiny bounce effect on toggle
+            toggle.style.transform = "translateZ(20px) scale(0.95)";
+            setTimeout(() => {
+                toggle.style.transform = "translateZ(20px) scale(1)";
+            }, 150);
+
+            if (player === 1) state.answers.p1.diet = val;
+            else state.answers.p2.diet = val;
+        }
+
+        function startQuestionFlow(e) {
+            if(e) handleBtnClick(e);
+            state.currentPlayer = 1;
+            state.currentQuestionIndex = 0;
+            renderQuestion();
+            switchScreen('screen-question');
+        }
+
+        function surpriseMe(e) {
+            if(e) handleBtnClick(e);
+            state.mode = 'solo';
+            state.answers = { p1: { diet: 'both' } }; 
+            calculateResult(true);
+        }
+
+        function renderQuestion() {
+            const q = questions[state.currentQuestionIndex];
+            document.getElementById('q-title').innerText = state.currentPlayer === 1 ? q.title : q.titleFriend;
+            
+            const indicator = document.getElementById('player-indicator');
+            if(state.mode === 'friend') {
+                indicator.style.display = 'inline-block';
+                indicator.innerText = state.currentPlayer === 1 ? "🙋‍♀️ Your Turn" : "🧑‍🤝‍🧑 Friend's Turn";
+            } else {
+                indicator.style.display = 'none';
+            }
+            
+            const optionsContainer = document.getElementById('q-options');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'option-card';
+                btn.style.animation = `popIn 0.4s var(--ease-bounce) forwards`;
+                btn.style.animationDelay = `${idx * 0.1}s`;
+                btn.style.opacity = '0';
+                
+                btn.innerText = opt.label;
+                btn.onclick = (e) => selectOption(opt.value, btn, e);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Render Dots
+            const totalQuestions = state.mode === 'friend' ? questions.length * 2 : questions.length;
+            const currentTotalIndex = (state.currentPlayer - 1) * questions.length + state.currentQuestionIndex;
+            
+            const dotsContainer = document.getElementById('q-progress');
+            dotsContainer.innerHTML = '';
+            for(let i=0; i<totalQuestions; i++) {
+                const dot = document.createElement('div');
+                dot.className = `dot ${i === currentTotalIndex ? 'active' : ''}`;
+                dotsContainer.appendChild(dot);
+            }
+        }
+
+        function selectOption(value, element, event) {
+            playClick();
+            document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            const qId = questions[state.currentQuestionIndex].id;
+            if(state.currentPlayer === 1) state.answers.p1[qId] = value;
+            else state.answers.p2[qId] = value;
+
+            setTimeout(() => {
+                if (state.currentQuestionIndex < questions.length - 1) {
+                    state.currentQuestionIndex++;
+                    renderQuestion();
+                } else {
+                    if (state.mode === 'friend' && state.currentPlayer === 1) {
+                        state.currentPlayer = 2;
+                        state.currentQuestionIndex = 0;
+                        renderQuestion();
+                    } else {
+                        calculateResult();
+                    }
+                }
+            }, 300);
+        }
+
+        function goBack() {
+            playClick();
+            if (state.currentScreen === 'screen-question') {
+                if (state.currentQuestionIndex > 0) {
+                    state.currentQuestionIndex--;
+                    renderQuestion();
+                } else if (state.mode === 'friend' && state.currentPlayer === 2) {
+                    state.currentPlayer = 1;
+                    state.currentQuestionIndex = questions.length - 1;
+                    renderQuestion();
+                } else {
+                    switchScreen('screen-diet');
+                }
+            } else if (state.currentScreen === 'screen-diet') {
+                switchScreen('screen-mode');
+            } else if (state.currentScreen === 'screen-mode') {
+                switchScreen('screen-landing');
+            } else if (state.currentScreen === 'screen-cook' || state.currentScreen === 'screen-order') {
+                switchScreen('screen-result');
+            } else if (state.currentScreen === 'screen-result') {
+                switchScreen('screen-landing');
+            }
+        }
+
+        function resetApp(e) {
+            if(e) handleBtnClick(e);
+            state.answers = { p1: { diet: 'both' }, p2: { diet: 'both' } };
+            state.currentQuestionIndex = 0;
+            state.currentPlayer = 1;
+            finalResult = { isSplit: false, dish1: null, dish2: null, msg: "" };
+            switchScreen('screen-landing');
+        }
+
+        function findBestDish(answers) {
+            let bestMatch = null;
+            let highestScore = -1;
+            
+            // Filter by diet
+            let availableRecipes = recipes.filter(r => {
+                if (!answers.diet || answers.diet === 'both') return true;
+                return r.diet === answers.diet;
+            });
+            
+            // Fallback just in case
+            if(availableRecipes.length === 0) availableRecipes = recipes;
+
+            availableRecipes.forEach(recipe => {
+                let score = 0;
+                if (recipe.tags.mood === answers.mood) score += 2;
+                if (recipe.tags.energy === answers.energy) score += 1;
+                if (recipe.tags.budget === answers.budget) score += 1;
+                if (parseInt(recipe.tags.time) <= parseInt(answers.time)) score += 3;
+
+                score += Math.random() * 0.5; // Tie breaker
+
+                if (score > highestScore) {
+                    highestScore = score;
+                    bestMatch = recipe;
+                }
+            });
+            return bestMatch;
+        }
+
+        function calculateResult(isRandom = false) {
+            switchScreen('screen-loading');
+            
+            const texts = ["Consulting the food gods...", "Analyzing your vibe...", "Solving your food crisis..."];
+            let tIdx = 0;
+            const textEl = document.getElementById('loading-text');
+            textEl.innerText = "Checking your vibe...";
+            
+            const interval = setInterval(() => {
+                tIdx = (tIdx + 1) % texts.length;
+                textEl.innerText = texts[tIdx];
+            }, 800);
+
+            if (isRandom) {
+                finalResult.dish1 = recipes[Math.floor(Math.random() * recipes.length)];
+                finalResult.isSplit = false;
+                finalResult.msg = "You're in a comfort food mood 🍜";
+            } else {
+                if (state.mode === 'solo') {
+                    finalResult.dish1 = findBestDish(state.answers.p1);
+                    finalResult.isSplit = false;
+                    finalResult.msg = "You're in a comfort food mood 🍜"; // default
+                    if(state.answers.p1.mood === 'lazy') finalResult.msg = "Something easy and lazy 😴";
+                    if(state.answers.p1.mood === 'craving') finalResult.msg = "Treat yourself today 😋";
+                } else {
+                    const dish1 = findBestDish(state.answers.p1);
+                    const dish2 = findBestDish(state.answers.p2);
+                    
+                    let mutuallyExclusiveDiet = false;
+                    if ((state.answers.p1.diet === 'veg' && state.answers.p2.diet === 'nonveg') || 
+                        (state.answers.p1.diet === 'nonveg' && state.answers.p2.diet === 'veg')) {
+                        mutuallyExclusiveDiet = true;
+                    }
+                    
+                    if (mutuallyExclusiveDiet) {
+                        finalResult.isSplit = true;
+                        finalResult.dish1 = dish1;
+                        finalResult.dish2 = dish2;
+                        finalResult.msg = "Different food moods detected 😭 One veg, one not — we got you 😌";
+                    } else if (dish1.name === dish2.name) {
+                        finalResult.dish1 = dish1;
+                        finalResult.isSplit = false;
+                        finalResult.msg = "You both matched perfectly! 👯‍♀️";
+                    } else {
+                        // Split decision vs Compromise
+                        if (Math.random() > 0.4) {
+                            finalResult.isSplit = true;
+                            finalResult.dish1 = dish1;
+                            finalResult.dish2 = dish2;
+                            finalResult.msg = "Split decision! Different food moods detected 😭🍽️";
+                        } else {
+                            finalResult.isSplit = false;
+                            finalResult.dish1 = dish1; // compromise
+                            finalResult.msg = "Best compromise! 🤝 We met in the middle.";
+                        }
+                    }
+                }
+            }
+
+            setTimeout(() => {
+                clearInterval(interval);
+                showResult();
+            }, 2500);
+        }
+
+        function showResult() {
+            const dishContainer = document.getElementById('res-dish-container');
+            dishContainer.innerHTML = '';
+            
+            document.getElementById('res-msg').innerText = finalResult.msg;
+
+            if (finalResult.isSplit) {
+                dishContainer.innerHTML = `
+                    <div class="split-dish">🙋‍♀️ You: <span style="font-size: 2rem; color: var(--text-main);">${finalResult.dish1.name}</span></div>
+                    <div class="split-dish">🧑‍🤝‍🧑 Friend: <span style="font-size: 2rem; color: var(--text-main);">${finalResult.dish2.name}</span></div>
+                `;
+            } else {
+                dishContainer.innerHTML = `
+                    <div id="res-dish" class="result-dish">${finalResult.dish1.name}</div>
+                `;
+            }
+            switchScreen('screen-result');
+        }
+
+        function showCookMode(e) {
+            if(e) handleBtnClick(e);
+            
+            const toggleBox = document.getElementById('split-recipe-toggle');
+            if (finalResult.isSplit) {
+                toggleBox.classList.remove('hidden');
+                document.getElementById('btn-show-r1').style.background = 'var(--primary)';
+                document.getElementById('btn-show-r1').style.color = 'white';
+                document.getElementById('btn-show-r2').style.background = 'white';
+                document.getElementById('btn-show-r2').style.color = 'var(--text-main)';
+                renderRecipe(finalResult.dish1, "Your Dish: ");
+            } else {
+                toggleBox.classList.add('hidden');
+                renderRecipe(finalResult.dish1, "How to make ");
+            }
+
+            switchScreen('screen-cook');
+        }
+
+        function toggleRecipe(player) {
+            playClick();
+            if(player === 1) {
+                document.getElementById('btn-show-r1').style.background = 'var(--primary)';
+                document.getElementById('btn-show-r1').style.color = 'white';
+                document.getElementById('btn-show-r2').style.background = 'white';
+                document.getElementById('btn-show-r2').style.color = 'var(--text-main)';
+                renderRecipe(finalResult.dish1, "Your Dish: ");
+            } else {
+                document.getElementById('btn-show-r2').style.background = 'var(--primary)';
+                document.getElementById('btn-show-r2').style.color = 'white';
+                document.getElementById('btn-show-r1').style.background = 'white';
+                document.getElementById('btn-show-r1').style.color = 'var(--text-main)';
+                renderRecipe(finalResult.dish2, "Friend's Dish: ");
+            }
+        }
+
+        function renderRecipe(dish, prefixTitle) {
+            document.getElementById('cook-title').innerText = `${prefixTitle}${dish.name}`;
+            document.getElementById('cook-time').innerText = dish.time;
+            document.getElementById('cook-diff').innerText = dish.difficulty;
+            
+            const ingContainer = document.getElementById('cook-ingredients');
+            ingContainer.innerHTML = '';
+            dish.ingredients.forEach((ing, i) => {
+                const div = document.createElement('div');
+                div.className = 'ingredient-item';
+                div.innerHTML = `
+                    <label class="ing-label-wrap" for="ing-${i}">
+                        <input type="checkbox" id="ing-${i}">
+                        <span>${ing}</span>
+                    </label>
+                    <button class="btn-buy" onclick="openStoreModal('${ing.replace(/'/g, "\\'")}')">🛒 Buy</button>
+                `;
+                ingContainer.appendChild(div);
+            });
+
+            const stepsContainer = document.getElementById('cook-steps');
+            stepsContainer.innerHTML = '';
+            dish.steps.forEach(step => {
+                const li = document.createElement('li');
+                li.innerText = step;
+                stepsContainer.appendChild(li);
+            });
+
+            document.getElementById('cook-substitutes').innerText = dish.substitutes;
+        }
+
+        function showOrderMode(e) {
+            if(e) handleBtnClick(e);
+            
+            if (finalResult.isSplit) {
+                document.getElementById('order-dish-name').innerText = `${finalResult.dish1.name} & ${finalResult.dish2.name}`;
+                document.getElementById('order-dish-name').style.fontSize = '1.5rem';
+            } else {
+                document.getElementById('order-dish-name').innerText = finalResult.dish1.name;
+                document.getElementById('order-dish-name').style.fontSize = '2rem';
+            }
+            switchScreen('screen-order');
+        }
+
+        // --- STORE MODAL ---
+        function openStoreModal(ingredientName) {
+            playClick();
+            const cleanName = ingredientName.replace(/^[0-9./]+\s*(cup|cups|tsp|tbsp|packet|g|kg|ml|l|cloves|slices|handful)\s+of\s+/i, '')
+                                            .replace(/^[0-9./]+\s*(cup|cups|tsp|tbsp|packet|g|kg|ml|l|cloves|slices|handful)\s+/i, '');
+            
+            document.getElementById('modal-ing-name').innerText = cleanName;
+            
+            const enc = encodeURIComponent(cleanName);
+            document.querySelector('.store-btn.blinkit').href = `https://blinkit.com/s/?q=${enc}`;
+            document.querySelector('.store-btn.zepto').href = `https://www.zepto.com/search?query=${enc}`;
+            document.querySelector('.store-btn.instamart').href = `https://www.swiggy.com/instamart/search?query=${enc}`;
+            
+            document.getElementById('store-modal').classList.add('show');
+        }
+
+        function closeStoreModal() {
+            playClick();
+            document.getElementById('store-modal').classList.remove('show');
+        }
+
+        // --- SAVE FEATURE ---
+        function saveDish(e) {
+            if(e) handleBtnClick(e);
+            const saved = JSON.parse(localStorage.getItem('savedHMD') || '[]');
+            const dishNames = finalResult.isSplit ? `${finalResult.dish1.name} & ${finalResult.dish2.name}` : finalResult.dish1.name;
+            
+            if(!saved.includes(dishNames)) {
+                saved.push(dishNames);
+                localStorage.setItem('savedHMD', JSON.stringify(saved));
+            }
+            
+            const toast = document.getElementById('toast');
+            toast.innerText = `❤️ Saved ${dishNames} to favorites!`;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Init
+        switchScreen('screen-landing');
+
+    </script>
+</body>
+</html>
